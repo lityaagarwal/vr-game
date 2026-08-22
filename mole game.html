@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VR Whack-A-Mole World</title>
+
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+  </style>
+</head>
+
+<body>
+
+<a-scene
+  renderer="antialias:true;colorManagement:true"
+  background="color:#9edff2"
+  vr-mode-ui="enabled:true">
+
+  <!-- ================= LIGHTING ================= -->
+
+  <a-light
+    type="ambient"
+    intensity="1.2"
+    color="#fff4df">
+  </a-light>
+
+  <a-light
+    type="directional"
+    intensity="1.5"
+    position="-5 10 6"
+    color="#fff1cc">
+  </a-light>
+
+
+  <!-- ================= WORLD GROUND ================= -->
+
+  <a-plane
+    rotation="-90 0 0"
+    width="40"
+    height="40"
+    color="#72a765">
+  </a-plane>
+
+
+  <!-- =================================================
+       MOLE ARENA
+  ================================================== -->
+
+  <a-cylinder
+    position="0 0.03 0"
+    radius="8"
+    height="0.16"
+    color="#d8b679">
+  </a-cylinder>
+
+  <a-torus
+    position="0 0.14 0"
+    radius="8"
+    radius-tubular="0.12"
+    color="#93683d">
+  </a-torus>
+
+
+  <!-- TITLE -->
+
+  <a-entity position="0 4.2 -4">
+
+    <a-box
+      width="6.5"
+      height="1.4"
+      depth="0.2"
+      color="#5b4030">
+    </a-box>
+
+    <a-text
+      value="MOLE MAYHEM"
+      align="center"
+      width="6"
+      color="#fff1c7"
+      position="0 0.25 0.12">
+    </a-text>
+
+    <a-text
+      id="status"
+      value="HIT THE MOLES!"
+      align="center"
+      width="5"
+      color="#ffe25b"
+      position="0 -0.32 0.12">
+    </a-text>
+
+  </a-entity>
+
+
+  <!-- ================= SCOREBOARD ================= -->
+
+  <a-entity position="7 3.1 0">
+
+    <a-box
+      width="3.2"
+      height="3.4"
+      depth="0.25"
+      color="#302a28">
+    </a-box>
+
+    <a-text
+      value="SCORE"
+      align="center"
+      width="3"
+      color="#ffd84d"
+      position="0 1.15 0.15">
+    </a-text>
+
+    <a-text
+      id="score"
+      value="000"
+      align="center"
+      width="4"
+      color="#ffffff"
+      position="0 0.55 0.15">
+    </a-text>
+
+    <a-text
+      id="hits"
+      value="HITS: 0"
+      align="center"
+      width="2.5"
+      color="#ffffff"
+      position="0 -0.25 0.15">
+    </a-text>
+
+    <a-text
+      value="NO TIME LIMIT"
+      align="center"
+      width="2.5"
+      color="#63d9ff"
+      position="0 -0.85 0.15">
+    </a-text>
+
+  </a-entity>
+
+
+  <!-- ================= HOLES ================= -->
+
+  <a-entity id="holes"></a-entity>
+
+
+  <!-- =================================================
+       MOLE
+  ================================================== -->
+
+  <a-entity
+    id="mole"
+    visible="false"
+    position="0 -1 0">
+
+    <!-- BODY -->
+
+    <a-sphere
+      radius="0.62"
+      color="#70462f"
+      position="0 0.35 0"
+      scale="1 1.2 0.9">
+    </a-sphere>
+
+
+    <!-- HEAD -->
+
+    <a-sphere
+      radius="0.63"
+      color="#8b5a3d"
+      position="0 1.02 0"
+      scale="1 1 0.86">
+    </a-sphere>
+
+
+    <!-- EARS -->
+
+    <a-sphere
+      radius="0.23"
+      color="#70432e"
+      position="-0.48 1.42 0">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.11"
+      color="#dc8c91"
+      position="-0.48 1.42 0.20">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.23"
+      color="#70432e"
+      position="0.48 1.42 0">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.11"
+      color="#dc8c91"
+      position="0.48 1.42 0.20">
+    </a-sphere>
+
+
+    <!-- EYES -->
+
+    <a-sphere
+      id="eyeLeft"
+      radius="0.16"
+      color="#fffdf5"
+      position="-0.23 1.18 0.59">
+    </a-sphere>
+
+    <a-sphere
+      id="pupilLeft"
+      radius="0.085"
+      color="#111111"
+      position="-0.23 1.18 0.73">
+    </a-sphere>
+
+    <a-sphere
+      id="eyeRight"
+      radius="0.16"
+      color="#fffdf5"
+      position="0.23 1.18 0.59">
+    </a-sphere>
+
+    <a-sphere
+      id="pupilRight"
+      radius="0.085"
+      color="#111111"
+      position="0.23 1.18 0.73">
+    </a-sphere>
+
+
+    <!-- EYE HIGHLIGHTS -->
+
+    <a-sphere
+      radius="0.035"
+      color="#ffffff"
+      position="-0.26 1.22 0.80">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.035"
+      color="#ffffff"
+      position="0.20 1.22 0.80">
+    </a-sphere>
+
+
+    <!-- MUZZLE -->
+
+    <a-sphere
+      radius="0.28"
+      color="#b87555"
+      position="0 0.87 0.59"
+      scale="1 0.82 0.7">
+    </a-sphere>
+
+
+    <!-- NOSE -->
+
+    <a-sphere
+      id="nose"
+      radius="0.12"
+      color="#e98695"
+      position="0 0.87 0.84"
+      scale="1.2 0.8 0.65">
+    </a-sphere>
+
+
+    <!-- MOUTH -->
+
+    <a-cylinder
+      radius="0.014"
+      height="0.20"
+      color="#301b16"
+      rotation="0 0 55"
+      position="-0.06 0.70 0.80">
+    </a-cylinder>
+
+    <a-cylinder
+      radius="0.014"
+      height="0.20"
+      color="#301b16"
+      rotation="0 0 -55"
+      position="0.06 0.70 0.80">
+    </a-cylinder>
+
+
+    <!-- WHISKERS -->
+
+    <a-cylinder
+      radius="0.008"
+      height="0.45"
+      color="#f7e8d5"
+      rotation="0 0 70"
+      position="-0.30 0.82 0.70">
+    </a-cylinder>
+
+    <a-cylinder
+      radius="0.008"
+      height="0.45"
+      color="#f7e8d5"
+      rotation="0 0 100"
+      position="-0.30 0.74 0.70">
+    </a-cylinder>
+
+    <a-cylinder
+      radius="0.008"
+      height="0.45"
+      color="#f7e8d5"
+      rotation="0 0 -70"
+      position="0.30 0.82 0.70">
+    </a-cylinder>
+
+    <a-cylinder
+      radius="0.008"
+      height="0.45"
+      color="#f7e8d5"
+      rotation="0 0 -100"
+      position="0.30 0.74 0.70">
+    </a-cylinder>
+
+
+    <!-- PAWS -->
+
+    <a-sphere
+      radius="0.20"
+      color="#704630"
+      position="-0.42 0.25 0.40"
+      scale="1 0.65 0.8">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.20"
+      color="#704630"
+      position="0.42 0.25 0.40"
+      scale="1 0.65 0.8">
+    </a-sphere>
+
+  </a-entity>
+
+
+  <!-- =================================================
+       RIGHT HAND HAMMER
+  ================================================== -->
+
+  <a-entity
+    id="rightHand"
+    laser-controls="hand:right"
+    tracked-controls="hand:right">
+
+    <a-entity id="hammer">
+
+      <a-cylinder
+        radius="0.075"
+        height="1"
+        color="#704427"
+        position="0 -0.35 0">
+      </a-cylinder>
+
+      <a-cylinder
+        radius="0.11"
+        height="0.28"
+        color="#302522"
+        position="0 -0.78 0">
+      </a-cylinder>
+
+      <a-box
+        id="hammerHead"
+        width="0.9"
+        height="0.34"
+        depth="0.42"
+        color="#69747a"
+        position="0 0.22 0">
+      </a-box>
+
+      <a-box
+        width="0.62"
+        height="0.08"
+        depth="0.45"
+        color="#d5dadc"
+        position="0 0.34 0">
+      </a-box>
+
+    </a-entity>
+
+  </a-entity>
+
+
+  <!-- LEFT CONTROLLER -->
+
+  <a-entity
+    id="leftHand"
+    laser-controls="hand:left">
+  </a-entity>
+
+
+  <!-- =================================================
+       FLOWER GARDEN
+  ================================================== -->
+
+  <a-cylinder
+    position="-12 0.05 -3"
+    radius="3.5"
+    height="0.12"
+    color="#679c59">
+  </a-cylinder>
+
+  <a-text
+    value="FLOWER GARDEN"
+    align="center"
+    width="4"
+    color="#ffffff"
+    position="-12 2.8 -3">
+  </a-text>
+
+  <a-entity id="flowers"></a-entity>
+
+
+  <!-- WATER AREA -->
+
+  <a-cylinder
+    position="-11 0.05 7"
+    radius="3"
+    height="0.12"
+    color="#58c8e7">
+  </a-cylinder>
+
+  <a-text
+    value="LAKE"
+    align="center"
+    width="3"
+    color="#ffffff"
+    position="-11 1.5 7">
+  </a-text>
+
+
+  <!-- =================================================
+       REALISTIC ANIMATED CAMPFIRE
+  ================================================== -->
+
+  <a-entity id="campfire" position="11 0 6">
+
+    <!-- ROCK RING -->
+
+    <a-torus
+      radius="1.25"
+      radius-tubular="0.18"
+      color="#71655b"
+      position="0 0.16 0">
+    </a-torus>
+
+    <a-sphere radius="0.28" color="#71655b"
+      position="-1 0.25 0" scale="1 0.7 1">
+    </a-sphere>
+
+    <a-sphere radius="0.28" color="#71655b"
+      position="1 0.25 0" scale="1 0.7 1">
+    </a-sphere>
+
+    <a-sphere radius="0.28" color="#71655b"
+      position="0 0.25 -1" scale="1 0.7 1">
+    </a-sphere>
+
+    <a-sphere radius="0.28" color="#71655b"
+      position="0 0.25 1" scale="1 0.7 1">
+    </a-sphere>
+
+    <a-sphere radius="0.26" color="#82756a"
+      position="-0.72 0.25 -0.72">
+    </a-sphere>
+
+    <a-sphere radius="0.26" color="#82756a"
+      position="0.72 0.25 0.72">
+    </a-sphere>
+
+
+    <!-- CHARRED CENTER -->
+
+    <a-cylinder
+      position="0 0.17 0"
+      radius="1.05"
+      height="0.08"
+      color="#30231d">
+    </a-cylinder>
+
+
+    <!-- LOGS -->
+
+    <a-cylinder
+      radius="0.16"
+      height="1.8"
+      color="#5a3420"
+      position="0 0.38 0"
+      rotation="0 0 68">
+    </a-cylinder>
+
+    <a-cylinder
+      radius="0.16"
+      height="1.8"
+      color="#684027"
+      position="0 0.42 0"
+      rotation="0 0 -68">
+    </a-cylinder>
+
+    <a-cylinder
+      radius="0.15"
+      height="1.55"
+      color="#4a2b1b"
+      position="0 0.55 0"
+      rotation="0 90 0">
+    </a-cylinder>
+
+
+    <!-- LOG ENDS -->
+
+    <a-sphere
+      radius="0.16"
+      color="#b16b3c"
+      position="-0.75 0.7 0">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.16"
+      color="#b16b3c"
+      position="0.75 0.7 0">
+    </a-sphere>
+
+
+    <!-- OUTER FIRE -->
+
+    <a-cone
+      radius-bottom="0.9"
+      radius-top="0.08"
+      height="2.5"
+      color="#e84d18"
+      position="0 1.45 0"
+      animation="
+        property:scale;
+        from:0.85 0.9 0.85;
+        to:1.12 1.18 1.12;
+        dir:alternate;
+        dur:380;
+        easing:easeInOutSine;
+        loop:true">
+    </a-cone>
+
+
+    <!-- ORANGE FIRE -->
+
+    <a-cone
+      radius-bottom="0.65"
+      radius-top="0.05"
+      height="2.05"
+      color="#ff8c20"
+      position="0 1.55 0"
+      animation="
+        property:rotation;
+        from:0 -7 0;
+        to:0 7 0;
+        dir:alternate;
+        dur:260;
+        easing:easeInOutSine;
+        loop:true">
+    </a-cone>
+
+
+    <!-- YELLOW FIRE -->
+
+    <a-cone
+      radius-bottom="0.38"
+      radius-top="0.02"
+      height="1.45"
+      color="#ffe75a"
+      position="0 1.55 0"
+      animation="
+        property:scale;
+        from:0.75 0.85 0.75;
+        to:1.15 1.1 1.15;
+        dir:alternate;
+        dur:220;
+        easing:easeInOutSine;
+        loop:true">
+    </a-cone>
+
+
+    <!-- BLUE HOT BASE -->
+
+    <a-cone
+      radius-bottom="0.32"
+      radius-top="0"
+      height="0.65"
+      color="#74b9ff"
+      position="0 0.65 0"
+      opacity="0.8"
+      animation="
+        property:scale;
+        from:0.8 0.8 0.8;
+        to:1.1 1.15 1.1;
+        dir:alternate;
+        dur:180;
+        loop:true">
+    </a-cone>
+
+
+    <!-- SIDE FLAMES -->
+
+    <a-cone
+      radius-bottom="0.25"
+      radius-top="0"
+      height="1.25"
+      color="#ff6b20"
+      position="-0.42 1.1 0.05"
+      rotation="0 0 -12"
+      animation="
+        property:rotation;
+        from:0 0 -12;
+        to:0 0 -25;
+        dir:alternate;
+        dur:300;
+        loop:true">
+    </a-cone>
+
+    <a-cone
+      radius-bottom="0.25"
+      radius-top="0"
+      height="1.35"
+      color="#ff7621"
+      position="0.42 1.15 0"
+      rotation="0 0 13"
+      animation="
+        property:rotation;
+        from:0 0 13;
+        to:0 0 28;
+        dir:alternate;
+        dur:340;
+        loop:true">
+    </a-cone>
+
+
+    <!-- SPARKS -->
+
+    <a-sphere
+      radius="0.045"
+      color="#ffd95a"
+      animation="
+        property:position;
+        from:-0.35 2.1 0;
+        to:-0.55 3.5 0.15;
+        dur:900;
+        easing:easeOutQuad;
+        loop:true">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.035"
+      color="#ffcf4d"
+      animation="
+        property:position;
+        from:0.3 2.2 0;
+        to:0.5 3.35 -0.1;
+        dur:1100;
+        easing:easeOutQuad;
+        loop:true">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.04"
+      color="#fff09a"
+      animation="
+        property:position;
+        from:0.05 2.3 0;
+        to:-0.1 3.7 0.2;
+        dur:1300;
+        easing:easeOutQuad;
+        loop:true">
+    </a-sphere>
+
+
+    <!-- SMOKE -->
+
+    <a-sphere
+      radius="0.25"
+      color="#aaa29a"
+      opacity="0.16"
+      position="-0.2 2.5 0"
+      animation="
+        property:scale;
+        from:0.5 0.5 0.5;
+        to:1.8 1.8 1.8;
+        dur:2200;
+        loop:true">
+    </a-sphere>
+
+    <a-sphere
+      radius="0.22"
+      color="#9b958f"
+      opacity="0.12"
+      position="0.2 2.8 0"
+      animation="
+        property:scale;
+        from:0.4 0.4 0.4;
+        to:2 2 2;
+        dur:2600;
+        loop:true">
+    </a-sphere>
+
+
+    <!-- FIRE LIGHT -->
+
+    <a-light
+      id="fireLight"
+      type="point"
+      intensity="2.2"
+      distance="9"
+      color="#ff7a25"
+      position="0 1.7 0">
+    </a-light>
+
+  </a-entity>
+
+
+  <!-- =================================================
+       SECRET CAVE
+  ================================================== -->
+
+  <a-entity position="11 0 -8">
+
+    <a-sphere
+      radius="3"
+      scale="1.5 1 0.9"
+      color="#55505b">
+    </a-sphere>
+
+    <a-cylinder
+      radius="1.3"
+      height="2.5"
+      color="#101015"
+      position="0 0 2.3">
+    </a-cylinder>
+
+    <a-text
+      value="SECRET CAVE"
+      align="center"
+      width="4"
+      color="#d9b8ff"
+      position="0 3.2 0">
+    </a-text>
+
+  </a-entity>
+
+
+  <!-- GAME MESSAGE -->
+
+  <a-text
+    id="message"
+    value="HIT THE MOLES!"
+    align="center"
+    width="5"
+    color="#ffffff"
+    position="0 2.5 -3">
+  </a-text>
+
+
+  <!-- PLAYER -->
+
+  <a-entity
+    id="player"
+    position="0 1.6 10">
+
+    <a-camera
+      look-controls="pointerLockEnabled:false">
+    </a-camera>
+
+  </a-entity>
+
+</a-scene>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const mole = document.querySelector("#mole");
+  const holes = document.querySelector("#holes");
+  const player = document.querySelector("#player");
+
+  const hammerHead =
+    document.querySelector("#hammerHead");
+
+  const rightHand =
+    document.querySelector("#rightHand");
+
+  const scoreText =
+    document.querySelector("#score");
+
+  const hitsText =
+    document.querySelector("#hits");
+
+  const message =
+    document.querySelector("#message");
+
+  const status =
+    document.querySelector("#status");
+
+  const eyeLeft =
+    document.querySelector("#eyeLeft");
+
+  const eyeRight =
+    document.querySelector("#eyeRight");
+
+  const pupilLeft =
+    document.querySelector("#pupilLeft");
+
+  const pupilRight =
+    document.querySelector("#pupilRight");
+
+  const nose =
+    document.querySelector("#nose");
+
+  const fireLight =
+    document.querySelector("#fireLight");
+
+
+  let score = 0;
+  let hits = 0;
+
+  let gameRunning = true;
+  let moleVisible = false;
+  let moleCanBeHit = false;
+
+  let currentHole = -1;
+
+  let moleTimer = null;
+
+  let previousHammer =
+    new THREE.Vector3();
+
+  let hammerVelocity = 0;
+
+
+  /* ================= FIRE LIGHT FLICKER ================= */
+
+  function flickerFire() {
+
+    fireLight.setAttribute(
+      "intensity",
+      1.7 + Math.random() * 1.3
+    );
+
+    fireLight.setAttribute(
+      "distance",
+      7.5 + Math.random() * 2
+    );
+
+    setTimeout(
+      flickerFire,
+      70 + Math.random() * 130
+    );
+  }
+
+  flickerFire();
+
+
+  /* ================= HOLES ================= */
+
+  const holePositions = [
+    [-4.8, -3.2],
+    [-1.6, -4],
+    [1.6, -4],
+    [4.8, -3.2],
+
+    [-5.1, 0],
+    [-1.7, 0],
+    [1.7, 0],
+    [5.1, 0],
+
+    [-4.8, 3.2],
+    [-1.6, 4],
+    [1.6, 4],
+    [4.8, 3.2]
+  ];
+
+
+  function makeHole(x, z) {
+
+    const hole =
+      document.createElement("a-entity");
+
+    hole.setAttribute(
+      "position",
+      `${x} 0 ${z}`
+    );
+
+
+    const dirt =
+      document.createElement("a-torus");
+
+    dirt.setAttribute(
+      "radius",
+      "0.72"
+    );
+
+    dirt.setAttribute(
+      "radius-tubular",
+      "0.18"
+    );
+
+    dirt.setAttribute(
+      "scale",
+      "1 0.4 1"
+    );
+
+    dirt.setAttribute(
+      "color",
+      "#a87540"
+    );
+
+    hole.appendChild(dirt);
+
+
+    const opening =
+      document.createElement("a-cylinder");
+
+    opening.setAttribute(
+      "radius",
+      "0.62"
+    );
+
+    opening.setAttribute(
+      "height",
+      "0.12"
+    );
+
+    opening.setAttribute(
+      "position",
+      "0 0.05 0"
+    );
+
+    opening.setAttribute(
+      "color",
+      "#21130e"
+    );
+
+    hole.appendChild(opening);
+
+    holes.appendChild(hole);
+  }
+
+
+  holePositions.forEach(p => {
+    makeHole(p[0], p[1]);
+  });
+
+
+  /* ================= FLOWERS ================= */
+
+  function makeFlower(x, z, color) {
+
+    const flower =
+      document.createElement("a-entity");
+
+    flower.setAttribute(
+      "position",
+      `${x} 0 ${z}`
+    );
+
+
+    const stem =
+      document.createElement("a-cylinder");
+
+    stem.setAttribute("radius", "0.025");
+    stem.setAttribute("height", "0.9");
+    stem.setAttribute("color", "#39843d");
+    stem.setAttribute("position", "0 0.45 0");
+
+    flower.appendChild(stem);
+
+
+    for (let i = 0; i < 6; i++) {
+
+      const petal =
+        document.createElement("a-sphere");
+
+      const angle =
+        i * Math.PI * 2 / 6;
+
+      petal.setAttribute(
+        "radius",
+        "0.16"
+      );
+
+      petal.setAttribute(
+        "scale",
+        "1 1.35 0.55"
+      );
+
+      petal.setAttribute(
+        "position",
+        `${Math.cos(angle) * 0.19}
+         0.98
+         ${Math.sin(angle) * 0.19}`
+      );
+
+      petal.setAttribute(
+        "color",
+        color
+      );
+
+      flower.appendChild(petal);
+    }
+
+
+    const center =
+      document.createElement("a-sphere");
+
+    center.setAttribute(
+      "radius",
+      "0.12"
+    );
+
+    center.setAttribute(
+      "color",
+      "#ffd83d"
+    );
+
+    center.setAttribute(
+      "position",
+      "0 0.98 0"
+    );
+
+    flower.appendChild(center);
+
+    document
+      .querySelector("#flowers")
+      .appendChild(flower);
+  }
+
+
+  const flowerColors = [
+    "#ff7fa5",
+    "#c89cff",
+    "#ffe36b",
+    "#ff9875",
+    "#ffffff"
+  ];
+
+
+  [
+    [-14,-5],
+    [-12.8,-4],
+    [-11.5,-5],
+    [-10.2,-4],
+    [-9.5,-5.2],
+    [-14,-2.2],
+    [-12.5,-1.5],
+    [-11.2,-2.3],
+    [-9.8,-1.6],
+    [-13.5,0],
+    [-11.8,0.2],
+    [-10.2,0]
+  ].forEach((p, i) => {
+
+    makeFlower(
+      p[0],
+      p[1],
+      flowerColors[
+        i % flowerColors.length
+      ]
+    );
+
+  });
+
+
+  /* ================= MOLE FACING PLAYER ================= */
+
+  function facePlayer() {
+
+    const playerWorld =
+      new THREE.Vector3();
+
+    player.object3D.getWorldPosition(
+      playerWorld
+    );
+
+
+    const moleWorld =
+      new THREE.Vector3();
+
+    mole.object3D.getWorldPosition(
+      moleWorld
+    );
+
+
+    const dx =
+      playerWorld.x -
+      moleWorld.x;
+
+    const dz =
+      playerWorld.z -
+      moleWorld.z;
+
+
+    mole.object3D.rotation.y =
+      Math.atan2(dx, dz);
+  }
+
+
+  /* ================= BLINK ================= */
+
+  function blink() {
+
+    if (!moleVisible) return;
+
+    eyeLeft.object3D.scale.y = 0.08;
+    eyeRight.object3D.scale.y = 0.08;
+
+    pupilLeft.object3D.scale.y = 0.08;
+    pupilRight.object3D.scale.y = 0.08;
+
+
+    setTimeout(() => {
+
+      if (!moleVisible) return;
+
+      eyeLeft.object3D.scale.y = 1;
+      eyeRight.object3D.scale.y = 1;
+
+      pupilLeft.object3D.scale.y = 1;
+      pupilRight.object3D.scale.y = 1;
+
+    }, 130);
+  }
+
+
+  setInterval(() => {
+
+    if (moleVisible) {
+      blink();
+    }
+
+  }, 2300);
+
+
+  /* ================= SHOW MOLE ================= */
+
+  function showMole() {
+
+    if (!gameRunning || moleVisible) {
+      return;
+    }
+
+
+    let index;
+
+    do {
+
+      index =
+        Math.floor(
+          Math.random() *
+          holePositions.length
+        );
+
+    } while (
+      index === currentHole
+    );
+
+
+    currentHole = index;
+
+
+    const x =
+      holePositions[index][0];
+
+    const z =
+      holePositions[index][1];
+
+
+    mole.object3D.position.set(
+      x,
+      -0.9,
+      z
+    );
+
+
+    facePlayer();
+
+    mole.setAttribute(
+      "visible",
+      "true"
+    );
+
+    moleVisible = true;
+    moleCanBeHit = false;
+
+
+    const start =
+      performance.now();
+
+    const duration = 450;
+
+
+    function pop(now) {
+
+      if (!moleVisible) return;
+
+
+      let p =
+        Math.min(
+          (now - start) / duration,
+          1
+        );
+
+
+      p =
+        1 - Math.pow(
+          1 - p,
+          3
+        );
+
+
+      mole.object3D.position.y =
+        -0.9 + 1.1 * p;
+
+
+      facePlayer();
+
+
+      if (p < 1) {
+
+        requestAnimationFrame(pop);
+
+      } else {
+
+        mole.object3D.position.y = 0.2;
+
+        facePlayer();
+
+        moleCanBeHit = true;
+      }
+    }
+
+
+    requestAnimationFrame(pop);
+
+
+    /* MOLE STAYS UP */
+
+    moleTimer =
+      setTimeout(() => {
+
+        if (
+          moleVisible &&
+          moleCanBeHit
+        ) {
+
+          hideMole();
+        }
+
+      }, 1700);
+
+  }
+
+
+  /* ================= HIDE MOLE ================= */
+
+  function hideMole() {
+
+    if (!moleVisible) return;
+
+
+    clearTimeout(moleTimer);
+
+    moleCanBeHit = false;
+
+
+    const startY =
+      mole.object3D.position.y;
+
+    const start =
+      performance.now();
+
+    const duration = 300;
+
+
+    function hide(now) {
+
+      let p =
+        Math.min(
+          (now - start) / duration,
+          1
+        );
+
+
+      mole.object3D.position.y =
+        startY +
+        (-0.95 - startY) * p;
+
+
+      facePlayer();
+
+
+      if (p < 1) {
+
+        requestAnimationFrame(hide);
+
+      } else {
+
+        mole.setAttribute(
+          "visible",
+          "false"
+        );
+
+        moleVisible = false;
+
+
+        if (gameRunning) {
+
+          setTimeout(
+            showMole,
+            400 + Math.random() * 500
+          );
+        }
+      }
+    }
+
+
+    requestAnimationFrame(hide);
+  }
+
+
+  /* ================= HIT MOLE ================= */
+
+  function hitMole() {
+
+    if (
+      !gameRunning ||
+      !moleVisible ||
+      !moleCanBeHit
+    ) {
+      return;
+    }
+
+
+    moleCanBeHit = false;
+
+
+    score += 10;
+    hits++;
+
+
+    scoreText.setAttribute(
+      "value",
+      String(score).padStart(3, "0")
+    );
+
+
+    hitsText.setAttribute(
+      "value",
+      "HITS: " + hits
+    );
+
+
+    status.setAttribute(
+      "value",
+      "BONK! +10"
+    );
+
+
+    message.setAttribute(
+      "value",
+      "NICE HIT!"
+    );
+
+
+    /* SURPRISED EYES */
+
+    eyeLeft.object3D.scale.set(
+      1.35, 1.35, 1.35
+    );
+
+    eyeRight.object3D.scale.set(
+      1.35, 1.35, 1.35
+    );
+
+
+    nose.setAttribute(
+      "color",
+      "#ff304f"
+    );
+
+
+    /* HIT ANIMATION */
+
+    mole.setAttribute(
+      "animation__hit",
+      "property:scale;" +
+      "from:1 1 1;" +
+      "to:1.25 0.7 1.25;" +
+      "dur:110;" +
+      "dir:alternate;" +
+      "loop:2"
+    );
+
+
+    setTimeout(() => {
+
+      mole.removeAttribute(
+        "animation__hit"
+      );
+
+      mole.object3D.scale.set(
+        1,1,1
+      );
+
+      nose.setAttribute(
+        "color",
+        "#e98695"
+      );
+
+      hideMole();
+
+    }, 260);
+
+  }
+
+
+  /* ================= HAMMER COLLISION ================= */
+
+  function checkHammer() {
+
+    const hammerPosition =
+      new THREE.Vector3();
+
+    hammerHead.object3D.getWorldPosition(
+      hammerPosition
+    );
+
+
+    const movement =
+      hammerPosition.distanceTo(
+        previousHammer
+      );
+
+
+    hammerVelocity =
+      movement * 60;
+
+
+    previousHammer.copy(
+      hammerPosition
+    );
+
+
+    if (
+      !gameRunning ||
+      !moleVisible ||
+      !moleCanBeHit
+    ) {
+      return;
+    }
+
+
+    const molePosition =
+      new THREE.Vector3();
+
+    mole.object3D.getWorldPosition(
+      molePosition
+    );
+
+
+    molePosition.y += 0.55;
+
+
+    const distance =
+      hammerPosition.distanceTo(
+        molePosition
+      );
+
+
+    if (
+      distance < 0.9 &&
+      hammerVelocity > 0.12
+    ) {
+
+      hitMole();
+    }
+  }
+
+
+  /* ================= START ================= */
+
+  function startGame() {
+
+    score = 0;
+    hits = 0;
+
+    gameRunning = true;
+
+    scoreText.setAttribute(
+      "value",
+      "000"
+    );
+
+    hitsText.setAttribute(
+      "value",
+      "HITS: 0"
+    );
+
+    status.setAttribute(
+      "value",
+      "HIT THE MOLES!"
+    );
+
+    message.setAttribute(
+      "value",
+      "GET READY!"
+    );
+
+
+    setTimeout(() => {
+
+      if (!moleVisible) {
+        showMole();
+      }
+
+    }, 800);
+  }
+
+
+  /* ================= CONTROLLER ================= */
+
+  rightHand.addEventListener(
+    "gripdown",
+    () => {
+
+      if (!gameRunning) {
+        startGame();
+      }
+
+    }
+  );
+
+
+  rightHand.addEventListener(
+    "triggerdown",
+    () => {
+
+      if (!gameRunning) {
+        startGame();
+      }
+
+    }
+  );
+
+
+  /* ================= DESKTOP TEST ================= */
+
+  window.addEventListener(
+    "keydown",
+    e => {
+
+      if (
+        e.code === "Space" ||
+        e.code === "Enter"
+      ) {
+
+        if (!gameRunning) {
+          startGame();
+        }
+
+      }
+
+    }
+  );
+
+
+  /* ================= MAIN LOOP ================= */
+
+  function loop() {
+
+    checkHammer();
+
+    if (moleVisible) {
+      facePlayer();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+
+  /* START WITHOUT TIMER */
+
+  startGame();
+  loop();
+
+});
+
+</script>
+
+</body>
+</html>
