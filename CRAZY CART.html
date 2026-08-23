@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Crazy Mine Cart VR</title>
+
+<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+
+<style>
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#11151e;
+  font-family:Arial,sans-serif;
+}
+
+#loading{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#11151e;
+  color:white;
+  font-size:24px;
+  transition:.5s;
+}
+
+#keyboardHelp{
+  position:fixed;
+  left:12px;
+  bottom:12px;
+  z-index:1000;
+  padding:10px 14px;
+  border-radius:12px;
+  background:rgba(0,0,0,.65);
+  color:white;
+  font-size:14px;
+  line-height:1.5;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">🚂 Loading Crazy Mine Cart...</div>
+
+<div id="keyboardHelp">
+<b>KEYBOARD TEST</b><br>
+W / ↑ Drive &nbsp; A/D Steer<br>
+SPACE Jump &nbsp; E Left Handle &nbsp; R Right Handle<br>
+K Rock Test &nbsp; M Monster Test &nbsp; ENTER Restart
+</div>
+
+<a-scene
+  id="scene"
+  renderer="antialias:true;colorManagement:true"
+  vr-mode-ui="enabled:true"
+  background="color:#11151e"
+  fog="type:exponential;color:#11151e;density:.015">
+
+  <!-- LIGHTS -->
+
+  <a-light
+    type="ambient"
+    intensity="1.2"
+    color="#b8c5df">
+  </a-light>
+
+  <a-light
+    type="point"
+    intensity="3"
+    distance="22"
+    position="0 5 -10"
+    color="#65dfff">
+  </a-light>
+
+  <a-light
+    type="point"
+    intensity="2.5"
+    distance="18"
+    position="0 3 -30"
+    color="#ff7c45">
+  </a-light>
+
+
+  <!-- PLAYER -->
+
+  <a-entity
+    id="rig"
+    position="0 1.65 1.5">
+
+    <a-camera
+      id="camera"
+      look-controls="pointerLockEnabled:false"
+      wasd-controls-enabled="false">
+    </a-camera>
+
+    <a-entity
+      id="leftController"
+      laser-controls="hand:left"
+      hand-controls="hand:left">
+    </a-entity>
+
+    <a-entity
+      id="rightController"
+      laser-controls="hand:right"
+      hand-controls="hand:right">
+    </a-entity>
+
+  </a-entity>
+
+
+  <!-- CAVE FLOOR -->
+
+  <a-plane
+    position="0 -1 -35"
+    rotation="-90 0 0"
+    width="30"
+    height="80"
+    color="#292731">
+  </a-plane>
+
+
+  <!-- CAVE WALLS -->
+
+  <a-box
+    position="-11 3 -35"
+    width="3"
+    height="12"
+    depth="80"
+    color="#282631">
+  </a-box>
+
+  <a-box
+    position="11 3 -35"
+    width="3"
+    height="12"
+    depth="80"
+    color="#282631">
+  </a-box>
+
+  <a-box
+    position="0 9 -35"
+    width="22"
+    height="3"
+    depth="80"
+    color="#1c1b23">
+  </a-box>
+
+
+  <!-- TRACK -->
+
+  <a-entity id="track"></a-entity>
+
+
+  <!-- CAVE ARCHES -->
+
+  <a-entity id="arches"></a-entity>
+
+
+  <!-- CART -->
+
+  <a-entity
+    id="cart"
+    position="0 0 1">
+
+    <a-box
+      position="0 .2 0"
+      width="2.7"
+      height=".55"
+      depth="2"
+      color="#60391f">
+    </a-box>
+
+    <a-box
+      position="0 .58 0"
+      width="2.4"
+      height=".35"
+      depth="1.75"
+      color="#89542f">
+    </a-box>
+
+    <a-box
+      position="0 .7 -.88"
+      width="2.35"
+      height="1"
+      depth=".18"
+      color="#704426">
+    </a-box>
+
+    <a-box
+      position="-1.15 .7 0"
+      width=".16"
+      height="1"
+      depth="1.8"
+      color="#714526">
+    </a-box>
+
+    <a-box
+      position="1.15 .7 0"
+      width=".16"
+      height="1"
+      depth="1.8"
+      color="#714526">
+    </a-box>
+
+    <!-- SEAT -->
+
+    <a-box
+      position="0 .82 .35"
+      width="1.8"
+      height=".25"
+      depth=".75"
+      color="#39271f">
+    </a-box>
+
+
+    <!-- LEFT HANDLE -->
+
+    <a-entity
+      id="leftHandle"
+      position="-.88 1.45 -.15">
+
+      <a-cylinder
+        id="leftGrip"
+        radius=".09"
+        height="1.15"
+        color="#663d24">
+      </a-cylinder>
+
+      <a-sphere
+        position="0 .58 0"
+        radius=".18"
+        color="#aa6c36">
+      </a-sphere>
+
+      <a-ring
+        id="leftGlow"
+        visible="false"
+        position="0 .58 0"
+        rotation="90 0 0"
+        radius-inner=".2"
+        radius-outer=".29"
+        color="#61eaff">
+      </a-ring>
+
+      <a-text
+        value="LEFT"
+        align="center"
+        width="1.4"
+        position="0 .95 0"
+        rotation="0 0 0"
+        color="#baf8ff">
+      </a-text>
+
+    </a-entity>
+
+
+    <!-- RIGHT HANDLE -->
+
+    <a-entity
+      id="rightHandle"
+      position=".88 1.45 -.15">
+
+      <a-cylinder
+        id="rightGrip"
+        radius=".09"
+        height="1.15"
+        color="#663d24">
+      </a-cylinder>
+
+      <a-sphere
+        position="0 .58 0"
+        radius=".18"
+        color="#aa6c36">
+      </a-sphere>
+
+      <a-ring
+        id="rightGlow"
+        visible="false"
+        position="0 .58 0"
+        rotation="90 0 0"
+        radius-inner=".2"
+        radius-outer=".29"
+        color="#61eaff">
+      </a-ring>
+
+      <a-text
+        value="RIGHT"
+        align="center"
+        width="1.4"
+        position="0 .95 0"
+        color="#baf8ff">
+      </a-text>
+
+    </a-entity>
+
+  </a-entity>
+
+
+  <!-- SMALL VR HUD -->
+
+  <a-entity
+    position="0 2.7 -4">
+
+    <a-text
+      id="scoreText"
+      value="💎 0"
+      align="center"
+      width="3"
+      position="-1.1 0 0"
+      color="#68eaff">
+    </a-text>
+
+    <a-text
+      id="distanceText"
+      value="0m"
+      align="center"
+      width="2.5"
+      position="0 0 0"
+      color="#ffd86b">
+    </a-text>
+
+    <a-text
+      id="statusText"
+      value="GRAB BOTH HANDLES"
+      align="center"
+      width="3"
+      position="1.1 0 0"
+      color="#ffffff">
+    </a-text>
+
+  </a-entity>
+
+
+  <!-- CRYSTALS -->
+
+  <a-entity id="crystals"></a-entity>
+
+
+  <!-- TREASURE -->
+
+  <a-entity id="treasures"></a-entity>
+
+
+  <!-- FALLING ROCKS -->
+
+  <a-entity id="rocks"></a-entity>
+
+
+  <!-- MONSTER -->
+
+  <a-entity
+    id="monster"
+    visible="false"
+    position="0 2 -30">
+
+    <a-sphere
+      radius="1.3"
+      color="#28222f"
+      scale="1 1.2 .9">
+    </a-sphere>
+
+    <a-sphere
+      position="-.42 .35 -1.05"
+      radius=".18"
+      color="#ff3e4e">
+    </a-sphere>
+
+    <a-sphere
+      position=".42 .35 -1.05"
+      radius=".18"
+      color="#ff3e4e">
+    </a-sphere>
+
+    <a-sphere
+      position="-.42 .35 -1.16"
+      radius=".06"
+      color="white">
+    </a-sphere>
+
+    <a-sphere
+      position=".42 .35 -1.16"
+      radius=".06"
+      color="white">
+    </a-sphere>
+
+    <a-box
+      position="0 -.3 -1.08"
+      width=".85"
+      height=".2"
+      depth=".08"
+      color="#08080b">
+    </a-box>
+
+    <a-cone
+      position="-.65 1.05 0"
+      radius-bottom=".28"
+      height=".9"
+      color="#3b2d3d">
+    </a-cone>
+
+    <a-cone
+      position=".65 1.05 0"
+      radius-bottom=".28"
+      height=".9"
+      color="#3b2d3d">
+    </a-cone>
+
+  </a-entity>
+
+
+  <!-- GAME OVER -->
+
+  <a-entity
+    id="gameOver"
+    visible="false"
+    position="0 1.8 -3.5">
+
+    <a-plane
+      width="5.5"
+      height="4.2"
+      color="#171421"
+      material="opacity:.96">
+    </a-plane>
+
+    <a-text
+      value="GAME OVER"
+      align="center"
+      width="6"
+      position="0 1.35 .05"
+      color="#ff6874">
+    </a-text>
+
+    <a-text
+      id="reasonText"
+      value=""
+      align="center"
+      width="4"
+      position="0 .8 .05"
+      color="white">
+    </a-text>
+
+    <a-text
+      id="finalScore"
+      value="💎 CRYSTALS: 0"
+      align="center"
+      width="4"
+      position="0 .3 .05"
+      color="#6feaff">
+    </a-text>
+
+    <a-text
+      id="finalTreasure"
+      value="💰 TREASURE: 0"
+      align="center"
+      width="4"
+      position="0 -.15 .05"
+      color="#ffd76a">
+    </a-text>
+
+    <a-text
+      id="finalDistance"
+      value="🚂 DISTANCE: 0m"
+      align="center"
+      width="4"
+      position="0 -.6 .05"
+      color="white">
+    </a-text>
+
+    <a-text
+      id="finalTotal"
+      value="⭐ TOTAL SCORE: 0"
+      align="center"
+      width="4.8"
+      position="0 -1.1 .05"
+      color="#ff9ded">
+    </a-text>
+
+    <a-text
+      value="PRESS ENTER / TRIGGER TO RESTART"
+      align="center"
+      width="3.3"
+      position="0 -1.65 .05"
+      color="#9cffae">
+    </a-text>
+
+  </a-entity>
+
+</a-scene>
+
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+
+const scene=document.querySelector("#scene");
+const rig=document.querySelector("#rig");
+const camera=document.querySelector("#camera");
+
+const leftController=document.querySelector("#leftController");
+const rightController=document.querySelector("#rightController");
+
+const leftHandle=document.querySelector("#leftHandle");
+const rightHandle=document.querySelector("#rightHandle");
+
+const leftGrip=document.querySelector("#leftGrip");
+const rightGrip=document.querySelector("#rightGrip");
+
+const leftGlow=document.querySelector("#leftGlow");
+const rightGlow=document.querySelector("#rightGlow");
+
+const track=document.querySelector("#track");
+const arches=document.querySelector("#arches");
+
+const crystalsContainer=document.querySelector("#crystals");
+const treasuresContainer=document.querySelector("#treasures");
+const rocksContainer=document.querySelector("#rocks");
+
+const monster=document.querySelector("#monster");
+
+const scoreText=document.querySelector("#scoreText");
+const distanceText=document.querySelector("#distanceText");
+const statusText=document.querySelector("#statusText");
+
+const gameOver=document.querySelector("#gameOver");
+const reasonText=document.querySelector("#reasonText");
+const finalScore=document.querySelector("#finalScore");
+const finalTreasure=document.querySelector("#finalTreasure");
+const finalDistance=document.querySelector("#finalDistance");
+const finalTotal=document.querySelector("#finalTotal");
+
+
+/* =====================================================
+   GAME STATE
+===================================================== */
+
+let running=true;
+
+let score=0;
+let crystals=0;
+let treasure=0;
+let distance=0;
+
+let speed=5;
+
+let leftHeld=false;
+let rightHeld=false;
+
+let keyForward=false;
+let keyLeft=false;
+let keyRight=false;
+
+let time=0;
+let rockTimer=0;
+
+let monsterActive=false;
+let monsterTime=0;
+
+const crystalObjects=[];
+const treasureObjects=[];
+const rockObjects=[];
+
+
+/* =====================================================
+   SOUND
+===================================================== */
+
+let audio=null;
+
+function startAudio(){
+
+  if(!audio){
+
+    const AC=
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if(AC){
+      audio=new AC();
+    }
+  }
+
+  if(audio && audio.state==="suspended"){
+    audio.resume();
+  }
+}
+
+
+function beep(
+  frequency,
+  duration,
+  volume=.08,
+  type="sine"
+){
+
+  startAudio();
+
+  if(!audio)return;
+
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.type=type;
+  osc.frequency.value=frequency;
+
+  gain.gain.setValueAtTime(
+    volume,
+    audio.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    .001,
+    audio.currentTime+duration
+  );
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+
+  osc.stop(
+    audio.currentTime+duration
+  );
+}
+
+
+/* =====================================================
+   TRACK
+===================================================== */
+
+for(let z=-5;z>-90;z-=1.4){
+
+  const sleeper=
+    document.createElement("a-box");
+
+  sleeper.setAttribute(
+    "position",
+    `0 -.65 ${z}`
+  );
+
+  sleeper.setAttribute(
+    "width","3.2"
+  );
+
+  sleeper.setAttribute(
+    "height",".14"
+  );
+
+  sleeper.setAttribute(
+    "depth",".42"
+  );
+
+  sleeper.setAttribute(
+    "color","#603b25"
+  );
+
+  track.appendChild(sleeper);
+
+
+  const rail1=
+    document.createElement("a-box");
+
+  rail1.setAttribute(
+    "position",
+    `-1.02 -.42 ${z}`
+  );
+
+  rail1.setAttribute(
+    "width",".12"
+  );
+
+  rail1.setAttribute(
+    "height",".12"
+  );
+
+  rail1.setAttribute(
+    "depth","1.4"
+  );
+
+  rail1.setAttribute(
+    "color","#858990"
+  );
+
+  track.appendChild(rail1);
+
+
+  const rail2=
+    rail1.cloneNode(true);
+
+  rail2.setAttribute(
+    "position",
+    `1.02 -.42 ${z}`
+  );
+
+  track.appendChild(rail2);
+}
+
+
+/* =====================================================
+   ARCHES
+===================================================== */
+
+for(let z=-8;z>-90;z-=9){
+
+  const arch=
+    document.createElement("a-entity");
+
+  arch.setAttribute(
+    "position",
+    `0 2.5 ${z}`
+  );
+
+
+  const left=
+    document.createElement("a-box");
+
+  left.setAttribute(
+    "position","-5 0 0"
+  );
+
+  left.setAttribute(
+    "width","2"
+  );
+
+  left.setAttribute(
+    "height","7"
+  );
+
+  left.setAttribute(
+    "depth","1"
+  );
+
+  left.setAttribute(
+    "color","#3b3742"
+  );
+
+
+  const right=
+    left.cloneNode(true);
+
+  right.setAttribute(
+    "position","5 0 0"
+  );
+
+
+  const top=
+    document.createElement("a-box");
+
+  top.setAttribute(
+    "position","0 3.4 0"
+  );
+
+  top.setAttribute(
+    "width","12"
+  );
+
+  top.setAttribute(
+    "height","1.4"
+  );
+
+  top.setAttribute(
+    "depth","1"
+  );
+
+  top.setAttribute(
+    "color","#302e37"
+  );
+
+
+  arch.appendChild(left);
+  arch.appendChild(right);
+  arch.appendChild(top);
+
+  arches.appendChild(arch);
+}
+
+
+/* =====================================================
+   CRYSTALS
+===================================================== */
+
+function makeCrystal(z){
+
+  const c=
+    document.createElement("a-octahedron");
+
+  c.setAttribute(
+    "radius",".3"
+  );
+
+  c.setAttribute(
+    "position",
+    `${(Math.random()-.5)*5}
+     ${.2+Math.random()*1.4}
+     ${z}`
+  );
+
+  c.setAttribute(
+    "color","#61eaff"
+  );
+
+  c.setAttribute(
+    "material",
+    "emissive:#008cff;emissiveIntensity:.9"
+  );
+
+  c.setAttribute(
+    "animation",
+    "property:rotation;to:0 360 0;loop:true;dur:1700;easing:linear"
+  );
+
+  crystalsContainer.appendChild(c);
+
+  crystalObjects.push({
+    el:c,
+    collected:false
+  });
+}
+
+for(let i=0;i<25;i++){
+  makeCrystal(-10-Math.random()*70);
+}
+
+
+/* =====================================================
+   TREASURE
+===================================================== */
+
+function makeTreasure(z){
+
+  const chest=
+    document.createElement("a-entity");
+
+  chest.setAttribute(
+    "position",
+    `${(Math.random()-.5)*5}
+     .25
+     ${z}`
+  );
+
+
+  const body=
+    document.createElement("a-box");
+
+  body.setAttribute(
+    "width",".9"
+  );
+
+  body.setAttribute(
+    "height",".55"
+  );
+
+  body.setAttribute(
+    "depth",".65"
+  );
+
+  body.setAttribute(
+    "color","#70401f"
+  );
+
+
+  const gold=
+    document.createElement("a-box");
+
+  gold.setAttribute(
+    "position","0 .28 0"
+  );
+
+  gold.setAttribute(
+    "width",".95"
+  );
+
+  gold.setAttribute(
+    "height",".08"
+  );
+
+  gold.setAttribute(
+    "depth",".7"
+  );
+
+  gold.setAttribute(
+    "color","#f5ca45"
+  );
+
+
+  chest.appendChild(body);
+  chest.appendChild(gold);
+
+  treasuresContainer.appendChild(chest);
+
+  treasureObjects.push({
+    el:chest,
+    collected:false
+  });
+}
+
+for(let i=0;i<10;i++){
+  makeTreasure(-15-Math.random()*70);
+}
+
+
+/* =====================================================
+   WORLD MOVEMENT
+===================================================== */
+
+function moveWorld(dt){
+
+  const amount=speed*dt;
+
+
+  track.object3D.children.forEach(o=>{
+
+    o.position.z+=amount;
+
+    if(o.position.z>5){
+      o.position.z-=88;
+    }
+
+  });
+
+
+  arches.object3D.children.forEach(o=>{
+
+    o.position.z+=amount;
+
+    if(o.position.z>6){
+      o.position.z-=90;
+    }
+
+  });
+
+
+  crystalObjects.forEach(item=>{
+
+    if(item.collected)return;
+
+    item.el.object3D.position.z+=amount;
+
+    if(item.el.object3D.position.z>5){
+
+      item.el.object3D.position.z=
+        -60-Math.random()*25;
+
+      item.el.object3D.position.x=
+        (Math.random()-.5)*5;
+
+    }
+
+  });
+
+
+  treasureObjects.forEach(item=>{
+
+    if(item.collected)return;
+
+    item.el.object3D.position.z+=amount;
+
+    if(item.el.object3D.position.z>5){
+
+      item.el.object3D.position.z=
+        -60-Math.random()*25;
+
+      item.el.object3D.position.x=
+        (Math.random()-.5)*5;
+
+    }
+
+  });
+
+}
+
+
+/* =====================================================
+   COLLECTION
+===================================================== */
+
+function collectObjects(){
+
+  const p=
+    new THREE.Vector3();
+
+  camera.object3D.getWorldPosition(p);
+
+
+  crystalObjects.forEach(item=>{
+
+    if(item.collected)return;
+
+    const q=
+      new THREE.Vector3();
+
+    item.el.object3D.getWorldPosition(q);
+
+    if(p.distanceTo(q)<1.15){
+
+      item.collected=true;
+
+      item.el.setAttribute(
+        "visible",false
+      );
+
+      crystals++;
+      score+=10;
+
+      beep(
+        850,
+        .12,
+        .1,
+        "triangle"
+      );
+    }
+
+  });
+
+
+  treasureObjects.forEach(item=>{
+
+    if(item.collected)return;
+
+    const q=
+      new THREE.Vector3();
+
+    item.el.object3D.getWorldPosition(q);
+
+    if(p.distanceTo(q)<1.3){
+
+      item.collected=true;
+
+      item.el.setAttribute(
+        "visible",false
+      );
+
+      treasure++;
+      score+=100;
+
+      beep(
+        550,
+        .12,
+        .1,
+        "square"
+      );
+
+      setTimeout(()=>{
+        beep(
+          900,
+          .15,
+          .1,
+          "triangle"
+        );
+      },100);
+
+    }
+
+  });
+
+}
+
+
+/* =====================================================
+   JUMP
+===================================================== */
+
+function jump(){
+
+  if(!running)return;
+
+  beep(
+    150,
+    .2,
+    .1,
+    "square"
+  );
+
+
+  rig.setAttribute(
+    "animation__jump",
+    "property:position;to:0 2.35 1.5;dur:550;easing:easeOutQuad"
+  );
+
+
+  setTimeout(()=>{
+
+    if(!running)return;
+
+    rig.setAttribute(
+      "animation__land",
+      "property:position;to:0 1.65 1.5;dur:500;easing:easeInQuad"
+    );
+
+  },550);
+
+}
+
+
+/* =====================================================
+   ROCKS
+===================================================== */
+
+function spawnRock(){
+
+  if(!running)return;
+
+  const rock=
+    document.createElement("a-dodecahedron");
+
+  rock.setAttribute(
+    "radius",".38"
+  );
+
+  rock.setAttribute(
+    "position",
+    `${(Math.random()-.5)*5}
+     6
+     -18`
+  );
+
+  rock.setAttribute(
+    "color","#5b5960"
+  );
+
+  rocksContainer.appendChild(rock);
+
+  rockObjects.push({
+    el:rock,
+    velocity:0
+  });
+
+  beep(
+    90,
+    .15,
+    .06,
+    "sawtooth"
+  );
+}
+
+
+function updateRocks(dt){
+
+  for(
+    let i=rockObjects.length-1;
+    i>=0;
+    i--
+  ){
+
+    const r=rockObjects[i];
+
+    r.velocity+=9*dt;
+
+    r.el.object3D.position.y-=
+      r.velocity*dt;
+
+    r.el.object3D.position.z+=
+      speed*dt;
+
+    r.el.object3D.rotation.x+=
+      dt*3;
+
+    r.el.object3D.rotation.z+=
+      dt*2;
+
+
+    if(
+      r.el.object3D.position.y<-.2 ||
+      r.el.object3D.position.z>5
+    ){
+
+      r.el.remove();
+
+      rockObjects.splice(i,1);
+
+      continue;
+    }
+
+
+    const p=
+      new THREE.Vector3();
+
+    camera.object3D.getWorldPosition(p);
+
+    const q=
+      new THREE.Vector3();
+
+    r.el.object3D.getWorldPosition(q);
+
+
+    if(p.distanceTo(q)<.75){
+
+      endGame("🪨 ROCK HIT!");
+
+    }
+
+  }
+
+}
+
+
+/* =====================================================
+   MONSTER
+===================================================== */
+
+function startMonster(){
+
+  if(monsterActive || !running)return;
+
+  monsterActive=true;
+  monsterTime=0;
+
+  monster.setAttribute(
+    "visible",true
+  );
+
+  monster.object3D.position.set(
+    0,2.2,-35
+  );
+
+  statusText.setAttribute(
+    "value","RUN!!!"
+  );
+
+  beep(
+    70,
+    .7,
+    .2,
+    "sawtooth"
+  );
+}
+
+
+function updateMonster(dt){
+
+  if(!monsterActive)return;
+
+  monsterTime+=dt;
+
+  monster.object3D.position.z+=
+    8.5*dt;
+
+  monster.object3D.position.x=
+    Math.sin(monsterTime*4)*1.8;
+
+
+  if(
+    monster.object3D.position.z>-3
+  ){
+
+    endGame(
+      "👹 THE MONSTER CAUGHT YOU!"
+    );
+
+    return;
+  }
+
+
+  if(monsterTime>10){
+
+    monsterActive=false;
+
+    monster.setAttribute(
+      "visible",false
+    );
+
+    statusText.setAttribute(
+      "value",""
+    );
+
+  }
+
+}
+
+
+/* =====================================================
+   END GAME
+===================================================== */
+
+function endGame(reason){
+
+  if(!running)return;
+
+  running=false;
+
+  reasonText.setAttribute(
+    "value",reason
+  );
+
+  finalScore.setAttribute(
+    "value",
+    "💎 CRYSTALS: "+crystals
+  );
+
+  finalTreasure.setAttribute(
+    "value",
+    "💰 TREASURE: "+treasure
+  );
+
+  finalDistance.setAttribute(
+    "value",
+    "🚂 DISTANCE: "+
+    Math.floor(distance)+"m"
+  );
+
+  finalTotal.setAttribute(
+    "value",
+    "⭐ TOTAL SCORE: "+score
+  );
+
+  gameOver.setAttribute(
+    "visible",true
+  );
+
+  beep(
+    100,
+    .8,
+    .2,
+    "sawtooth"
+  );
+
+}
+
+
+/* =====================================================
+   RESTART
+===================================================== */
+
+function restart(){
+
+  score=0;
+  crystals=0;
+  treasure=0;
+  distance=0;
+
+  speed=5;
+
+  time=0;
+  rockTimer=0;
+
+  monsterActive=false;
+
+  monster.setAttribute(
+    "visible",false
+  );
+
+  gameOver.setAttribute(
+    "visible",false
+  );
+
+  crystalObjects.forEach(item=>{
+
+    item.collected=false;
+
+    item.el.setAttribute(
+      "visible",true
+    );
+
+  });
+
+
+  treasureObjects.forEach(item=>{
+
+    item.collected=false;
+
+    item.el.setAttribute(
+      "visible",true
+    );
+
+  });
+
+
+  rockObjects.forEach(r=>{
+
+    if(r.el.parentNode){
+      r.el.remove();
+    }
+
+  });
+
+  rockObjects.length=0;
+
+
+  rig.object3D.position.set(
+    0,1.65,1.5
+  );
+
+  statusText.setAttribute(
+    "value","GRAB BOTH HANDLES"
+  );
+
+  beep(
+    600,
+    .12,
+    .1
+  );
+
+}
+
+
+/* =====================================================
+   KEYBOARD CONTROLS
+===================================================== */
+
+window.addEventListener(
+"keydown",
+event=>{
+
+  startAudio();
+
+
+  /* ENTER = RESTART */
+
+  if(
+    event.code==="Enter"
+  ){
+
+    if(!running){
+      restart();
+    }
+
+    return;
+  }
+
+
+  /* SPACE = JUMP */
+
+  if(
+    event.code==="Space"
+  ){
+
+    event.preventDefault();
+
+    if(running){
+      jump();
+    }
+
+    return;
+  }
+
+
+  /* W / UP = FORWARD */
+
+  if(
+    event.code==="KeyW" ||
+    event.code==="ArrowUp"
+  ){
+
+    keyForward=true;
+
+    return;
+  }
+
+
+  /* A / LEFT = STEER */
+
+  if(
+    event.code==="KeyA" ||
+    event.code==="ArrowLeft"
+  ){
+
+    keyLeft=true;
+
+    return;
+  }
+
+
+  /* D / RIGHT = STEER */
+
+  if(
+    event.code==="KeyD" ||
+    event.code==="ArrowRight"
+  ){
+
+    keyRight=true;
+
+    return;
+  }
+
+
+  /* E = LEFT HANDLE */
+
+  if(
+    event.code==="KeyE"
+  ){
+
+    leftHeld=true;
+
+    leftGrip.setAttribute(
+      "color","#62eaff"
+    );
+
+    leftGlow.setAttribute(
+      "visible",true
+    );
+
+    statusText.setAttribute(
+      "value",
+      rightHeld ?
+      "🚂 LET'S RIDE!" :
+      "RIGHT HANDLE"
+    );
+
+    return;
+  }
+
+
+  /* R = RIGHT HANDLE */
+
+  if(
+    event.code==="KeyR"
+  ){
+
+    rightHeld=true;
+
+    rightGrip.setAttribute(
+      "color","#62eaff"
+    );
+
+    rightGlow.setAttribute(
+      "visible",true
+    );
+
+    statusText.setAttribute(
+      "value",
+      leftHeld ?
+      "🚂 LET'S RIDE!" :
+      "LEFT HANDLE"
+    );
+
+    return;
+  }
+
+
+  /* K = TEST ROCK */
+
+  if(
+    event.code==="KeyK"
+  ){
+
+    spawnRock();
+
+    return;
+  }
+
+
+  /* M = TEST MONSTER */
+
+  if(
+    event.code==="KeyM"
+  ){
+
+    startMonster();
+
+    return;
+  }
+
+});
+
+
+window.addEventListener(
+"keyup",
+event=>{
+
+  if(
+    event.code==="KeyW" ||
+    event.code==="ArrowUp"
+  ){
+
+    keyForward=false;
+  }
+
+
+  if(
+    event.code==="KeyA" ||
+    event.code==="ArrowLeft"
+  ){
+
+    keyLeft=false;
+  }
+
+
+  if(
+    event.code==="KeyD" ||
+    event.code==="ArrowRight"
+  ){
+
+    keyRight=false;
+  }
+
+
+  /*
+    E and R are released when the
+    keyboard key is released.
+  */
+
+  if(
+    event.code==="KeyE"
+  ){
+
+    leftHeld=false;
+
+    leftGrip.setAttribute(
+      "color","#663d24"
+    );
+
+  }
+
+
+  if(
+    event.code==="KeyR"
+  ){
+
+    rightHeld=false;
+
+    rightGrip.setAttribute(
+      "color","#663d24"
+    );
+
+  }
+
+});
+
+
+/* =====================================================
+   QUEST 3S CONTROLS
+===================================================== */
+
+function controllerPosition(controller){
+
+  const p=
+    new THREE.Vector3();
+
+  controller.object3D.getWorldPosition(p);
+
+  return p;
+}
+
+
+function distanceToHandle(
+  controller,
+  handle
+){
+
+  const a=
+    controllerPosition(controller);
+
+  const b=
+    new THREE.Vector3();
+
+  handle.object3D.getWorldPosition(b);
+
+  return a.distanceTo(b);
+}
+
+
+function updateVRHandles(){
+
+  const leftDistance=
+    distanceToHandle(
+      leftController,
+      leftHandle
+    );
+
+  const rightDistance=
+    distanceToHandle(
+      rightController,
+      rightHandle
+    );
+
+
+  const leftNear=
+    leftDistance<1.15;
+
+  const rightNear=
+    rightDistance<1.15;
+
+
+  leftGlow.setAttribute(
+    "visible",
+    leftNear || leftHeld
+  );
+
+  rightGlow.setAttribute(
+    "visible",
+    rightNear || rightHeld
+  );
+
+
+  if(
+    leftNear &&
+    !leftHeld
+  ){
+
+    leftGrip.setAttribute(
+      "color","#d18a45"
+    );
+
+  }
+  else if(!leftHeld){
+
+    leftGrip.setAttribute(
+      "color","#663d24"
+    );
+
+  }
+
+
+  if(
+    rightNear &&
+    !rightHeld
+  ){
+
+    rightGrip.setAttribute(
+      "color","#d18a45"
+    );
+
+  }
+  else if(!rightHeld){
+
+    rightGrip.setAttribute(
+      "color","#663d24"
+    );
+
+  }
+
+
+  if(
+    leftHeld &&
+    rightHeld
+  ){
+
+    statusText.setAttribute(
+      "value","🚂 LET'S RIDE!"
+    );
+
+  }
+  else if(
+    leftNear ||
+    rightNear
+  ){
+
+    statusText.setAttribute(
+      "value","GRIP!"
+    );
+
+  }
+  else if(
+    !leftHeld &&
+    !rightHeld
+  ){
+
+    statusText.setAttribute(
+      "value","GRAB BOTH HANDLES"
+    );
+
+  }
+
+}
+
+
+leftController.addEventListener(
+"gripdown",
+()=>{
+
+  startAudio();
+
+  if(!running){
+
+    restart();
+
+    return;
+  }
+
+
+  if(
+    distanceToHandle(
+      leftController,
+      leftHandle
+    )<1.15
+  ){
+
+    leftHeld=true;
+
+    beep(
+      420,
+      .08,
+      .06,
+      "triangle"
+    );
+
+  }
+
+});
+
+
+rightController.addEventListener(
+"gripdown",
+()=>{
+
+  startAudio();
+
+  if(!running){
+
+    restart();
+
+    return;
+  }
+
+
+  if(
+    distanceToHandle(
+      rightController,
+      rightHandle
+    )<1.15
+  ){
+
+    rightHeld=true;
+
+    beep(
+      420,
+      .08,
+      .06,
+      "triangle"
+    );
+
+  }
+
+});
+
+
+leftController.addEventListener(
+"gripup",
+()=>{
+
+  leftHeld=false;
+
+});
+
+
+rightController.addEventListener(
+"gripup",
+()=>{
+
+  rightHeld=false;
+
+});
+
+
+leftController.addEventListener(
+"triggerdown",
+()=>{
+
+  startAudio();
+
+  if(!running){
+    restart();
+  }
+
+});
+
+
+rightController.addEventListener(
+"triggerdown",
+()=>{
+
+  startAudio();
+
+  if(!running){
+    restart();
+  }
+
+});
+
+
+/* =====================================================
+   MAIN LOOP
+===================================================== */
+
+let last=
+  performance.now();
+
+
+function loop(){
+
+  const now=
+    performance.now();
+
+  const dt=
+    Math.min(
+      .05,
+      (now-last)/1000
+    );
+
+  last=now;
+
+
+  updateVRHandles();
+
+
+  if(running){
+
+    time+=dt;
+
+    /*
+      KEYBOARD DRIVE
+    */
+
+    if(keyForward){
+
+      speed=
+        Math.min(
+          9,
+          speed+dt*2
+        );
+
+    }
+    else{
+
+      speed=
+        Math.max(
+          3.5,
+          speed-dt*.7
+        );
+
+    }
+
+
+    /*
+      KEYBOARD STEERING
+    */
+
+    if(keyLeft){
+
+      rig.object3D.position.x=
+        Math.max(
+          -3.5,
+          rig.object3D.position.x-
+          dt*3
+        );
+
+    }
+
+
+    if(keyRight){
+
+      rig.object3D.position.x=
+        Math.min(
+          3.5,
+          rig.object3D.position.x+
+          dt*3
+        );
+
+    }
+
+
+    /*
+      Keep the cart centered
+      if not steering.
+    */
+
+    if(
+      !keyLeft &&
+      !keyRight
+    ){
+
+      rig.object3D.position.x*=.98;
+
+    }
+
+
+    distance+=
+      speed*dt;
+
+
+    moveWorld(dt);
+
+    collectObjects();
+
+    updateRocks(dt);
+
+    updateMonster(dt);
+
+
+    /*
+      Random rocks during normal play.
+    */
+
+    rockTimer+=dt;
+
+    if(
+      rockTimer>
+      5+Math.random()*5
+    ){
+
+      rockTimer=0;
+
+      if(
+        Math.random()<.6
+      ){
+
+        spawnRock();
+
+      }
+
+    }
+
+
+    /*
+      Rare automatic monster.
+      It does NOT appear every few seconds.
+    */
+
+    if(
+      time>55 &&
+      !monsterActive &&
+      Math.random()<dt*.001
+    ){
+
+      startMonster();
+
+    }
+
+
+    scoreText.setAttribute(
+      "value",
+      "💎 "+score
+    );
+
+    distanceText.setAttribute(
+      "value",
+      Math.floor(distance)+"m"
+    );
+
+  }
+
+
+  requestAnimationFrame(loop);
+
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+document.addEventListener(
+"pointerdown",
+startAudio,
+{once:true}
+);
+
+
+scene.addEventListener(
+"enter-vr",
+()=>{
+  startAudio();
+}
+);
+
+
+setTimeout(()=>{
+
+  const loading=
+    document.querySelector("#loading");
+
+  loading.style.opacity="0";
+
+  setTimeout(
+    ()=>loading.remove(),
+    600
+  );
+
+},1000);
+
+
+requestAnimationFrame(loop);
+
+});
+</script>
+
+</body>
+</html>
